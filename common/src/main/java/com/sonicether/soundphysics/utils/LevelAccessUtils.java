@@ -27,6 +27,13 @@ public class LevelAccessUtils {
     private static final TaskProfiler PROFILER = new TaskProfiler("Level Caching");
     private static final Minecraft MC = Minecraft.getInstance();
 
+    // QUASAR: last clone made for the level the player is actually in. Immersive Portals briefly
+    // swaps Minecraft#level to other dimensions' levels (portal views, remote chunk packets);
+    // those levels never get a clone, so sounds played during a swap found none.
+    @Nullable
+    private static volatile ClonedClientLevel lastPlayerLevelClone;
+    private static volatile long lastMissingCloneWarning;
+
     // Cache Write
 
     public static void onLoadLevel(ClientLevel clientLevel) {
@@ -37,6 +44,7 @@ public class LevelAccessUtils {
     }
 
     public static void onUnloadLevel(ClientLevel clientLevel) {
+        lastPlayerLevelClone = null; // QUASAR
         Loggers.logDebug("Removing level cache due to level unload");
         ((CachingClientLevel) clientLevel).sound_physics_remastered$setCachedClone(null);
 
@@ -90,6 +98,9 @@ public class LevelAccessUtils {
         var clientLevelClone = new ClonedClientLevel(clientLevel, origin, tick, SoundPhysicsMod.CONFIG.levelCloneRange.get());
 
         cachingClientLevel.sound_physics_remastered$setCachedClone(clientLevelClone);
+        if (MC.player != null && MC.player.level() == clientLevel) {
+            lastPlayerLevelClone = clientLevelClone; // QUASAR: fallback for level swaps
+        }
 
         profile.finish();
 
@@ -116,11 +127,35 @@ public class LevelAccessUtils {
         var clientLevelClone = cachingClientLevel.sound_physics_remastered$getCachedClone();
 
         if (clientLevelClone == null) {
-            Loggers.warn("Can not return client level proxy, client level clone has not been cached. This might only occur once on load.");
+            // QUASAR: Minecraft#level may point at another dimension's level for a moment
+            // (Immersive Portals). Use the clone of the level the player is really in.
+            clientLevelClone = playerLevelClone(client, clientLevel);
+        }
+
+        if (clientLevelClone == null) {
+            // QUASAR: was logged for every sound; now at most once every 10 seconds.
+            long now = System.currentTimeMillis();
+            if (now - lastMissingCloneWarning > 10_000L) {
+                lastMissingCloneWarning = now;
+                Loggers.warn("Can not return client level proxy, client level clone has not been cached. This might only occur once on load.");
+            }
             return null;
         }
 
         return clientLevelClone;
+    }
+
+    // QUASAR: clone of the player's own level, or the last one made for it.
+    @Nullable
+    private static ClonedClientLevel playerLevelClone(Minecraft client, ClientLevel currentLevel) {
+        var player = client.player;
+        if (player != null && player.level() instanceof ClientLevel playerLevel && playerLevel != currentLevel) {
+            var clone = ((CachingClientLevel) playerLevel).sound_physics_remastered$getCachedClone();
+            if (clone != null) {
+                return clone;
+            }
+        }
+        return lastPlayerLevelClone;
     }
 
     // Utilities

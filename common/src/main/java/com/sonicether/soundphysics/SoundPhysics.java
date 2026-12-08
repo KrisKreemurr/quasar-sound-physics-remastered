@@ -277,6 +277,13 @@ public class SoundPhysics {
             return null;
         }
 
+        // QUASAR: no world copy available right now -> play this sound normally instead of
+        // throwing a NullPointerException on the sound thread.
+        if (getLevelProxy() == null) {
+            setDefaultEnvironment(sourceID, directGainScale);
+            return null;
+        }
+
         if (!SoundPhysicsMod.CONFIG.evaluateAmbientSounds.get() && isAmbientSound(sound)) {
             Loggers.logDebug("Sound {} skipped due to ambient sound evaluation option", sound);
             setDefaultEnvironment(sourceID, directGainScale);
