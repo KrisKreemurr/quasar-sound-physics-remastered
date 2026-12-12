@@ -14,3 +14,12 @@ Our work lives on `quasar/26.3`, based on upstream `26.3` at `3d10807` (1.5.4+26
 - Jukebox: one combined filter with Quasium's old-speaker filter; Quasium stops touching filters when SPR is installed.
 - Create trains/contraptions: sound follows moving sources, Doppler, muffling by moving walls (reference: Sound Physics Aeronautics, GPL).
 - LittleTiles partial blocks; our voice chat.
+
+## 26.4 port (2026-12-12, branch `quasar/26.4`)
+- NeoForge 26.4.0.21-beta, Cloth Config 26.4.162, Simple Voice Chat 2.6.27+26.4 (dev runtime only); Fabric/Forge
+  modules dropped from the build (common still compiles with Loom).
+- Block sounds are data-driven `BlockSoundSet` keys in 26.4: the per-sound-type reflectivity/occlusion config is keyed
+  by `ResourceKey<BlockSoundSet>`; the name table is generated from `BlockSoundSets` (key path in upper case, so old
+  config names such as `WOOD`/`DEEPSLATE_BRICKS` still match). `AMETHYST` -> `AMETHYST_BLOCK`; twisting vines use the
+  weeping vines set.
+- `CrashReportUtil.formatLocation`; goat horn variants via `Holder.unwrapKey()`.

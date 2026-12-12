@@ -10,4 +10,5 @@ pluginManagement {
 }
 
 rootProject.name = 'sound-physics-remastered'
-include('common', 'fabric', 'neoforge', 'forge')
+// Quasar MC: NeoForge only (common still builds with Loom)
+include('common', 'neoforge')

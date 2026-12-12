@@ -103,7 +103,7 @@ public class ClonedLevelChunk extends ChunkAccess {
             CrashReportCategory crashReportCategory = crashReport.addCategory("Chunk Section Get");
 
             crashReportCategory.setDetail("Location", () -> {
-                return CrashReportCategory.formatLocation(this, blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                return net.minecraft.CrashReportUtil.formatLocation(this, blockPos.getX(), blockPos.getY(), blockPos.getZ());
             });
 
             throw new ReportedException(crashReport);

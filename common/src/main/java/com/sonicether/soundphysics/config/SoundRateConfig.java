@@ -111,7 +111,7 @@ public class SoundRateConfig extends CommentedPropertyConfig {
         map.put(SoundEvents.WEATHER_RAIN.location(), 0);
         map.put(SoundEvents.WEATHER_RAIN_ABOVE.location(), 0);
         map.put(SoundEvents.LIGHTNING_BOLT_THUNDER.location(), 0);
-        SoundEvents.GOAT_HORN_SOUND_VARIANTS.forEach(r -> map.put(r.key().identifier(), 0));
+        SoundEvents.GOAT_HORN_SOUND_VARIANTS.forEach(r -> r.unwrapKey().ifPresent(k -> map.put(k.identifier(), 0)));
 
         return map;
     }

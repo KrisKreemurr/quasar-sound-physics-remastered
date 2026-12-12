@@ -1,17 +1,20 @@
 package com.sonicether.soundphysics.config.blocksound;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import com.sonicether.soundphysics.config.SoundTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.level.block.SoundType;
 
 import javax.annotation.Nullable;
 import java.util.Objects;
 
 public class BlockSoundTypeDefinition extends BlockDefinition {
 
-    private final SoundType soundType;
+    private final ResourceKey<BlockSoundSet> soundType;
 
-    public BlockSoundTypeDefinition(SoundType soundType) {
+    public BlockSoundTypeDefinition(ResourceKey<BlockSoundSet> soundType) {
         this.soundType = soundType;
     }
 
@@ -31,13 +34,13 @@ public class BlockSoundTypeDefinition extends BlockDefinition {
         return SoundTypes.getNameComponent(soundType).append(Component.literal(" (Sound Type)"));
     }
 
-    public SoundType getSoundType() {
+    public ResourceKey<BlockSoundSet> getSoundType() {
         return soundType;
     }
 
     @Nullable
     public static BlockSoundTypeDefinition fromConfigString(String configString) {
-        SoundType soundType = SoundTypes.getSoundType(configString);
+        ResourceKey<BlockSoundSet> soundType = SoundTypes.getSoundType(configString);
         if (soundType == null) {
             return null;
         }

@@ -1,5 +1,9 @@
 package com.sonicether.soundphysics.config.blocksound;
 
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.*;
@@ -16,7 +20,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public abstract class BlockSoundConfigBase extends CommentedPropertyConfig {
@@ -28,7 +31,7 @@ public abstract class BlockSoundConfigBase extends CommentedPropertyConfig {
     @Nullable
     private Map<Block, Float> blockCache;
     @Nullable
-    private Map<SoundType, Float> soundTypeCache;
+    private Map<ResourceKey<BlockSoundSet>, Float> soundTypeCache;
 
     public BlockSoundConfigBase(Path path) {
         super(new CommentedProperties(false));
@@ -126,7 +129,7 @@ public abstract class BlockSoundConfigBase extends CommentedPropertyConfig {
                 return entry.getValue();
             }
         }
-        value = getSoundTypes().get(blockState.getSoundType());
+        value = getSoundTypes().get(blockState.getSounds().orElse(null));
         if (value != null) {
             return value;
         }
@@ -177,7 +180,7 @@ public abstract class BlockSoundConfigBase extends CommentedPropertyConfig {
         return blockCache;
     }
 
-    private Map<SoundType, Float> getSoundTypes() {
+    private Map<ResourceKey<BlockSoundSet>, Float> getSoundTypes() {
         if (soundTypeCache == null) {
             soundTypeCache = new LinkedHashMap<>();
             for (Map.Entry<BlockDefinition, Float> entry : configMap.entrySet()) {
@@ -199,7 +202,7 @@ public abstract class BlockSoundConfigBase extends CommentedPropertyConfig {
 
     public abstract Float getDefaultValue();
 
-    protected static void putSoundType(Map<BlockDefinition, Float> map, SoundType soundType, float value) {
+    protected static void putSoundType(Map<BlockDefinition, Float> map, ResourceKey<BlockSoundSet> soundType, float value) {
         map.put(new BlockSoundTypeDefinition(soundType), value);
     }
 
